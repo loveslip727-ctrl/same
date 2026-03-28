@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>차 어디에?</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: #2e2e2e;
+    --accent: #f0c040;
+    --accent2: #e87040;
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    width: 100%;
+    max-width: 480px;
+    padding: 52px 24px 16px;
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+  }
+  .header-title {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .header-title span { color: var(--accent); }
+  .header-sub {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── Main Card ── */
+  .card {
+    width: 100%;
+    max-width: 480px;
+    padding: 0 16px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* ── Step Label ── */
+  .step-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--text3);
+    text-transform: uppercase;
+    padding: 0 4px;
+    margin-top: 4px;
+  }
+
+  /* ── Chip Grid ── */
+  .chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    padding: 10px 18px;
+    border-radius: 100px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.1s;
+  }
+  .chip:active::after { opacity: 0.06; }
+  .chip.selected {
+    border-color: var(--accent);
+    background: rgba(240,192,64,0.12);
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .chip.add-chip {
+    border-style: dashed;
+    color: var(--text3);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .chip.add-chip:active { opacity: 0.7; }
+  .chip.deletable {
+    padding-right: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .chip-del {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--text3);
+    color: var(--bg);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  .chip.selected .chip-del { background: var(--accent); color: #000; }
+  .chip-del:active { transform: scale(0.85); }
+
+  /* ── Preview Box ── */
+  .preview-wrap {
+    margin-top: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .preview-wrap.ready { border-color: var(--accent2); }
+
+  .preview-msg {
+    padding: 18px 20px 14px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    min-height: 72px;
+    transition: color 0.2s;
+  }
+  .preview-msg.placeholder { color: var(--text3); font-weight: 400; font-size: 15px; padding-top: 22px; }
+  .preview-msg .highlight { color: var(--accent); }
+  .preview-msg .highlight2 { color: var(--accent2); }
+
+  /* ── Copy Button ── */
+  .copy-btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    background: var(--accent);
+    color: #000;
+    font-size: 17px;
+    font-weight: 900;
+    font-family: inherit;
+    letter-spacing: -0.3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .copy-btn.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .copy-btn.active:active { background: #d4a830; transform: scale(0.99); }
+  .copy-btn.copied { background: #40c060; color: #fff; }
+  .copy-icon { font-size: 18px; }
+
+  /* ── Template Editor ── */
+  .template-section {
+    margin-top: 4px;
+  }
+  .template-toggle {
+    font-size: 12px;
+    color: var(--text3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px;
+    user-select: none;
+    width: fit-content;
+  }
+  .template-toggle:hover { color: var(--text2); }
+  .template-editor {
+    display: none;
+    margin-top: 8px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+  }
+  .template-editor.open { display: block; }
+  .template-editor label {
+    font-size: 11px;
+    color: var(--text3);
+    display: block;
+    margin-bottom: 6px;
+    letter-spacing: 0.5px;
+  }
+  .template-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .template-input:focus { border-color: var(--accent); }
+  .template-hint {
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text3);
+    line-height: 1.6;
+  }
+  .template-hint code {
+    background: var(--surface2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--accent);
+    font-family: monospace;
+  }
+
+  /* ── Add Modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 480px;
+    background: var(--surface);
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(60px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    color: var(--text);
+  }
+  .modal-input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    outline: none;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .modal-btn {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .modal-btn.cancel { background: var(--surface2); color: var(--text2); }
+  .modal-btn.confirm { background: var(--accent); color: #000; }
+
+  /* ── Toast ── */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #fff;
+    color: #000;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 22px;
+    border-radius: 100px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    z-index: 200;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── Divider ── */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .spacer { flex: 1; min-height: 20px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">차 <span>어디에?</span></div>
+  </div>
+  <div class="header-sub">3탭으로 위치 공유</div>
+</div>
+
+<div class="card">
+
+  <!-- STEP 1: 차량 -->
+  <div class="step-label">① 차량</div>
+  <div class="chip-grid" id="car-grid"></div>
+
+  <!-- STEP 2: 위치 -->
+  <div class="step-label">② 위치</div>
+  <div class="chip-grid" id="loc-grid"></div>
+
+  <!-- STEP 3: 메시지 -->
+  <div class="step-label">③ 복사</div>
+  <div class="preview-wrap" id="preview-wrap">
+    <div class="preview-msg placeholder" id="preview-msg">차량과 위치를 선택하세요</div>
+    <button class="copy-btn" id="copy-btn">
+      <span class="copy-icon">📋</span> 복사하기
+    </button>
+  </div>
+
+  <!-- Template -->
+  <div class="template-section">
+    <div class="template-toggle" id="tmpl-toggle">⚙ 메시지 템플릿 수정</div>
+    <div class="template-editor" id="tmpl-editor">
+      <label>템플릿 (변수: <code>{차량}</code> <code>{위치}</code>)</label>
+      <input class="template-input" id="tmpl-input" type="text" value="{차량} {위치}에 세워뒀어" />
+      <div class="template-hint">예시: <code>{차량} {위치} 주차했어</code> · <code>나 {위치} 주차장에 있어, {차량}</code></div>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+</div>
+
+<!-- Add Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">항목 추가</div>
+    <input class="modal-input" id="modal-input" type="text" placeholder="이름 입력..." maxlength="20" />
+    <div class="modal-actions">
+      <button class="modal-btn cancel" id="modal-cancel">취소</button>
+      <button class="modal-btn confirm" id="modal-confirm">추가</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">✓ 클립보드에 복사됐어요</div>
+
+<script>
+// ── State ──
+const DEFAULT_CARS = [];
+const DEFAULT_LOCS = [];
+
+let cars = JSON.parse(localStorage.getItem('cars') || 'null') || [...DEFAULT_CARS];
+let locs = JSON.parse(localStorage.getItem('locs') || 'null') || [...DEFAULT_LOCS];
+let template = localStorage.getItem('template') || '{차량} {위치}에 세워뒀어';
+
+let selCar = null, selLoc = null;
+let addTarget = null; // 'car' | 'loc'
+
+// ── Persist ──
+function save() {
+  localStorage.setItem('cars', JSON.stringify(cars));
+  localStorage.setItem('locs', JSON.stringify(locs));
+  localStorage.setItem('template', template);
+}
+
+// ── Render Chips ──
+function renderChips(list, selectedVal, gridId, addTarget) {
+  const grid = document.getElementById(gridId);
+  grid.innerHTML = '';
+  list.forEach((item, i) => {
+    const chip = document.createElement('button');
+    chip.className = 'chip deletable' + (item === selectedVal ? ' selected' : '');
+    chip.innerHTML = `<span>${item}</span><span class="chip-del" data-idx="${i}" data-target="${addTarget}">✕</span>`;
+    chip.addEventListener('click', (e) => {
+      if (e.target.classList.contains('chip-del')) return;
+      if (addTarget === 'car') selCar = item;
+      else selLoc = item;
+      renderAll();
+    });
+    const del = chip.querySelector('.chip-del');
+    del.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (addTarget === 'car') {
+        cars.splice(i, 1);
+        if (selCar === item) selCar = null;
+      } else {
+        locs.splice(i, 1);
+        if (selLoc === item) selLoc = null;
+      }
+      save(); renderAll();
+    });
+    grid.appendChild(chip);
+  });
+  // Add button
+  const add = document.createElement('button');
+  add.className = 'chip add-chip';
+  add.textContent = '+ 추가';
+  add.addEventListener('click', () => openModal(addTarget));
+  grid.appendChild(add);
+}
+
+function renderPreview() {
+  const wrap = document.getElementById('preview-wrap');
+  const msg = document.getElementById('preview-msg');
+  const btn = document.getElementById('copy-btn');
+
+  if (selCar && selLoc) {
+    const text = template
+      .replace('{차량}', selCar)
+      .replace('{위치}', selLoc);
+    // Highlight
+    const highlighted = template
+      .replace('{차량}', `<span class="highlight">${selCar}</span>`)
+      .replace('{위치}', `<span class="highlight2">${selLoc}</span>`);
+    msg.innerHTML = highlighted;
+    msg.className = 'preview-msg';
+    wrap.classList.add('ready');
+    btn.classList.add('active');
+    btn.dataset.text = text;
+  } else {
+    msg.textContent = '차량과 위치를 선택하세요';
+    msg.className = 'preview-msg placeholder';
+    wrap.classList.remove('ready');
+    btn.classList.remove('active');
+  }
+}
+
+function renderAll() {
+  renderChips(cars, selCar, 'car-grid', 'car');
+  renderChips(locs, selLoc, 'loc-grid', 'loc');
+  renderPreview();
+}
+
+// ── Copy ──
+document.getElementById('copy-btn').addEventListener('click', () => {
+  const text = document.getElementById('copy-btn').dataset.text;
+  if (!text) return;
+  navigator.clipboard.writeText(text).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  });
+  const btn = document.getElementById('copy-btn');
+  btn.classList.add('copied');
+  btn.innerHTML = '✓ 복사됐어요';
+  showToast(`"${text}" 복사됨`);
+  setTimeout(() => {
+    btn.classList.remove('copied');
+    btn.innerHTML = '<span class="copy-icon">📋</span> 복사하기';
+  }, 1800);
+});
+
+// ── Template ──
+document.getElementById('tmpl-toggle').addEventListener('click', () => {
+  document.getElementById('tmpl-editor').classList.toggle('open');
+});
+document.getElementById('tmpl-input').value = template;
+document.getElementById('tmpl-input').addEventListener('input', (e) => {
+  template = e.target.value;
+  save();
+  renderPreview();
+});
+
+// ── Modal ──
+function openModal(target) {
+  addTarget = target;
+  document.getElementById('modal-title').textContent = target === 'car' ? '차량 추가' : '위치 추가';
+  document.getElementById('modal-input').value = '';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('modal-input').focus(), 100);
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.getElementById('modal-input').blur();
+}
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modal-overlay')) closeModal();
+});
+document.getElementById('modal-confirm').addEventListener('click', () => {
+  const val = document.getElementById('modal-input').value.trim();
+  if (!val) return;
+  if (addTarget === 'car') cars.push(val);
+  else locs.push(val);
+  save(); closeModal(); renderAll();
+});
+document.getElementById('modal-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') document.getElementById('modal-confirm').click();
+});
+
+// ── Toast ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Init ──
+document.getElementById('tmpl-input').value = template;
+renderAll();
+</script>
+</body>
+</html>
